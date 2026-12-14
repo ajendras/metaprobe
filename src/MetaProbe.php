@@ -29,6 +29,8 @@ use Throwable;
  */
 final class MetaProbe
 {
+    public const VERSION = '1.1.0';
+
     /**
      * @var ReaderInterface[]
      */
