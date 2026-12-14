@@ -7,7 +7,6 @@ namespace MetaProbe;
 
 use MetaProbe\Console\BatchCommand;
 use MetaProbe\Console\ProbeCommand;
-use MetaProbe\Console\SanitizeCommand;
 use Symfony\Component\Console\Application;
 
 if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
@@ -19,9 +18,17 @@ if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     exit(1);
 }
 
-$app = new Application('MetaProbe', '1.1.0');
+$version = MetaProbe::VERSION;
+$composerPath = __DIR__ . '/../composer.json';
+if (is_file($composerPath)) {
+    $composer = json_decode((string) file_get_contents($composerPath), true);
+    if (is_array($composer) && isset($composer['version']) && is_string($composer['version']) && $composer['version'] !== '') {
+        $version = $composer['version'];
+    }
+}
+
+$app = new Application('MetaProbe', $version);
 $app->add(new ProbeCommand());
-$app->add(new SanitizeCommand());
 $app->add(new BatchCommand());
 
 $app->run();
