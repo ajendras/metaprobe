@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace MetaProbe\Tests;
 
+use InvalidArgumentException;
 use MetaProbe\Gps;
+use MetaProbe\Metadata;
 use MetaProbe\MetaProbe;
 use MetaProbe\Security\Scanner;
 use MetaProbe\Security\SecurityReport;
@@ -25,6 +27,36 @@ class ProbeTest extends TestCase
         $this->assertEquals(51.5, $gps->getLatitude());
         $this->assertEquals(-0.125, $gps->getLongitude());
         $this->assertStringContainsString('51.5000000,-0.1250000', (string) $gps);
+    }
+
+    public function testGpsConversionAndUrl(): void
+    {
+        $gps = Gps::fromExif([
+            'GPS' => [
+                'GPSLatitude' => ['33/1', '51/1', '54/1'],
+                'GPSLatitudeRef' => 'S',
+                'GPSLongitude' => ['151/1', '12/1', '36/1'],
+                'GPSLongitudeRef' => 'E',
+            ],
+        ]);
+
+        $this->assertSame(-33.865, $gps->getLatitude());
+        $this->assertSame(151.21, $gps->getLongitude());
+        $this->assertSame(['lat' => -33.865, 'lng' => 151.21], $gps->getDecimal());
+        $this->assertSame(
+            'https://www.google.com/maps?q=-33.8650000,151.2100000',
+            $gps->getGoogleMapsUrl()
+        );
+
+        $emptyMetadata = new Metadata();
+        $this->assertNull($emptyMetadata->getGps());
+    }
+
+    public function testGpsFromExifThrowsOnMissingData(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Gps::fromExif([]);
     }
 
     public function testMetadataToArrayIncludesPrivacyScore(): void
