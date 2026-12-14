@@ -72,6 +72,23 @@ The CLI is automatically available:
 php bin/metaprobe probe sample.jpg --format=pretty
 ```
 
+### Using the sanitization middleware
+
+Automatically strip PII from uploaded images in any PSR-15 compatible framework (Slim, Laminas Mezzio, Symfony, etc.):
+
+```php
+<?php
+
+use MetaProbe\Middleware\ImageSanitizationMiddleware;
+
+// Register on any PSR-15 compatible app/pipeline (e.g. Slim)
+$app->add(new ImageSanitizationMiddleware());
+
+// Or enable strict mode to throw a RuntimeException if sanitization fails
+$middleware = new ImageSanitizationMiddleware(throwOnFailure: true);
+$response   = $middleware->process($request, $handler);
+```
+
 ## Usage
 
 ### Facade usage (recommended)
